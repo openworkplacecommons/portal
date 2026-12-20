@@ -35,3 +35,19 @@ test.describe('curricula catalogue filtering', () => {
     await expect(page.locator('[data-course]:visible').first()).toBeVisible();
   });
 });
+
+test.describe('catalogue counter', () => {
+  test('counts illustrative examples separately from curricula', async ({ page }) => {
+    await page.goto('/curricula/');
+    const catalogue = await page.locator('[data-list] [data-course]').count();
+    const examples = await page.locator('[data-examples] [data-course]').count();
+    const word = catalogue === 1 ? 'curriculum' : 'curricula';
+    const expected =
+      examples > 0
+        ? `${catalogue} ${word}, plus ${examples} illustrative example${examples === 1 ? '' : 's'}`
+        : `${catalogue} ${word}`;
+    await expect(page.locator('[data-count]')).toHaveText(expected);
+    await page.getByLabel('Search').fill('zzzz-no-match');
+    await expect(page.locator('[data-count]')).toHaveText('0 curricula');
+  });
+});
