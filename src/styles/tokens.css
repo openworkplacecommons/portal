@@ -41,6 +41,12 @@
   --color-soon-text: #2b3480;
   --color-ok-bg: #dff3e6;
   --color-ok-text: #0f5a2c;
+
+  /* Official logo colours (public/logo.svg). Keep in sync with that file. */
+  --color-logo-navy: #073250;
+  --color-logo-teal: #0b6577;
+  --color-logo-green: #6ca570;
+  --color-logo-backdrop: transparent;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -64,5 +70,8 @@
     --color-soon-text: #c5ccff;
     --color-ok-bg: #173a26;
     --color-ok-text: #a8e6c0;
+
+    /* The navy mark needs a light tile to stay visible on dark backgrounds. */
+    --color-logo-backdrop: #ffffff;
   }
 }
