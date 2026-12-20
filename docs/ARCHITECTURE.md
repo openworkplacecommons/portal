@@ -23,6 +23,7 @@ src/content  ── FsContentSource → parseCourse → Course view model ─┐
 - **Contribution workflows / publication**: not implemented. The Contribute page points to GitHub. See ROADMAP.
 - **Testing**: Vitest unit tests for the adapter and search; Playwright (`e2e/`) checks the built catalogue page filters cards in a real browser.
 - **Search**: filtering is a pure function (`src/lib/search.ts`) applied client-side as progressive enhancement over server-rendered cards.
+- **Status copy**: site-wide maturity notices, the catalogue counter and course-page notices are derived from course statuses by pure helpers in `src/lib/maturity.ts`, so wording such as "Drafts only" changes on its own once reviewed courses exist. Illustrative examples are counted separately from catalogue curricula.
 
 ## Boundaries
 

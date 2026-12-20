@@ -6,28 +6,28 @@ import Notice from '../../components/Notice.astro';
 import { getCatalogue } from '../../content/catalogue';
 import { STATUS_LABEL } from '../../lib/status';
 import { LINKS } from '../../lib/site';
+import { countLabel, maturityNotice, maturityPhrase, summarize } from '../../lib/maturity';
 
 const { courses, source } = await getCatalogue();
 const catalogue = courses.filter((c) => !c.illustrative);
 const examples = courses.filter((c) => c.illustrative);
 const statuses = [...new Set(courses.map((c) => c.status))];
+const summary = summarize(courses);
+const notice = maturityNotice(summary);
 ---
 
 <BaseLayout
   title="Curricula"
-  description="Browse Open Workplace Commons curricula, all currently drafts or planned."
+  description={`Browse Open Workplace Commons curricula, ${maturityPhrase(summary)}.`}
 >
   <PageHeader
     title="Curricula"
-    lede="Browse planned and draft workplace courses. Content is read from the curricula repository; the portal keeps no separate copy."
+    lede="Browse workplace courses. Content is read from the curricula repository; the portal keeps no separate copy."
   />
 
   <div class="container">
-    <Notice title="Drafts only">
-      <p>
-        No course has completed educational or subject-matter review. Entries marked “Coming soon”
-        have no published content yet.
-      </p>
+    <Notice title={notice.title}>
+      <p>{notice.body}</p>
     </Notice>
 
     <form class="filters" role="search" aria-label="Filter curricula" data-filters>
@@ -46,7 +46,7 @@ const statuses = [...new Set(courses.map((c) => c.status))];
       </div>
     </form>
     <p class="muted" role="status" aria-live="polite" data-count>
-      {courses.length} {courses.length === 1 ? 'curriculum' : 'curricula'}
+      {countLabel(catalogue.length, examples.length)}
     </p>
 
     <ul class="grid list" data-list>
@@ -93,6 +93,7 @@ const statuses = [...new Set(courses.map((c) => c.status))];
 
 <script>
   import { matchesQuery } from '../../lib/search';
+  import { countLabel } from '../../lib/maturity';
   import type { CourseStatus } from '../../content/types';
 
   const form = document.querySelector<HTMLFormElement>('[data-filters]');
@@ -106,6 +107,7 @@ const statuses = [...new Set(courses.map((c) => c.status))];
     const status = (form.elements.namedItem('status') as HTMLSelectElement).value as
       CourseStatus | 'all';
     let shown = 0;
+    let shownExamples = 0;
     for (const el of items) {
       const hit = matchesQuery(
         {
@@ -118,13 +120,14 @@ const statuses = [...new Set(courses.map((c) => c.status))];
         status,
       );
       el.hidden = !hit;
-      if (hit) shown++;
+      if (hit && el.closest('[data-examples]')) shownExamples++;
+      else if (hit) shown++;
     }
     for (const sec of document.querySelectorAll<HTMLElement>('[data-examples]')) {
       sec.hidden = !sec.querySelector('[data-course]:not([hidden])');
     }
-    if (count) count.textContent = `${shown} ${shown === 1 ? 'curriculum' : 'curricula'}`;
-    if (empty) empty.hidden = shown > 0;
+    if (count) count.textContent = countLabel(shown, shownExamples);
+    if (empty) empty.hidden = shown + shownExamples > 0;
   }
 
   form?.addEventListener('input', apply);

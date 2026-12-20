@@ -5,8 +5,10 @@ import CourseCard from '../components/CourseCard.astro';
 import Notice from '../components/Notice.astro';
 import { getCatalogue } from '../content/catalogue';
 import { LINKS, SITE, url } from '../lib/site';
+import { maturityNotice, summarize } from '../lib/maturity';
 
 const { courses } = await getCatalogue();
+const notice = maturityNotice(summarize(courses));
 ---
 
 <BaseLayout title={SITE.name} description={SITE.description}>
@@ -31,11 +33,8 @@ const { courses } = await getCatalogue();
   </section>
 
   <section class="section container">
-    <Notice title="Early stage">
-      <p>
-        Every course here is a draft or planned. Nothing on this site is approved training material
-        yet, and example content is illustrative only.
-      </p>
+    <Notice title={notice.title}>
+      <p>{notice.body}</p>
     </Notice>
 
     <h2>What OWC provides</h2>

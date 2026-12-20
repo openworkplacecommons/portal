@@ -5,6 +5,7 @@ import StatusBadge from '../../components/StatusBadge.astro';
 import Notice from '../../components/Notice.astro';
 import { getCatalogue } from '../../content/catalogue';
 import { STATUS_HELP } from '../../lib/status';
+import { courseNotice } from '../../lib/maturity';
 import { url } from '../../lib/site';
 
 export async function getStaticPaths() {
@@ -14,6 +15,7 @@ export async function getStaticPaths() {
 
 const { course } = Astro.props;
 const planned = course.status === 'coming-soon';
+const notice = courseNotice(course);
 ---
 
 <BaseLayout title={course.title} description={course.summary}>
@@ -32,13 +34,8 @@ const planned = course.status === 'coming-soon';
         </p>
       </Notice>
     ) : (
-      <Notice title={course.illustrative ? 'Illustrative draft' : 'Draft'}>
-        <p>
-          {course.illustrative
-            ? 'This is an example used to demonstrate the content structure. It has not been reviewed and is not an approved training course.'
-            : 'This course has not completed the review required to remove its draft label.'}{' '}
-          Organizations should apply their own policies and legal requirements.
-        </p>
+      <Notice title={notice.title}>
+        <p>{notice.body} Organizations should apply their own policies and legal requirements.</p>
       </Notice>
     )}
 
@@ -67,7 +64,7 @@ const planned = course.status === 'coming-soon';
           <dt>Practice questions</dt>
           <dd>{course.practiceItemCount}</dd>
           <dt>Evaluation guide</dt>
-          <dd>{course.hasEvaluationGuide ? 'Draft available' : 'None yet'}</dd>
+          <dd>{course.hasEvaluationGuide ? 'Available' : 'None yet'}</dd>
         </dl>
 
         <h2>Competencies</h2>
