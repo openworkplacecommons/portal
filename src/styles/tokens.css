@@ -21,18 +21,19 @@
   --measure: 68ch;
   --content-width: 72rem;
 
-  /* Light palette (text/background pairs meet WCAG AA). */
-  --color-bg: #fbfaf7;
+  /* Light palette, derived from the logo colours below (text/background pairs meet WCAG AA).
+     Accent is a darker logo green so it passes AA as text. */
+  --color-bg: #f8faf9;
   --color-surface: #ffffff;
-  --color-surface-alt: #f1efe9;
-  --color-text: #1b2430;
-  --color-text-muted: #4a5565;
-  --color-border: #d8d4c8;
-  --color-brand: #0f5c63;
-  --color-brand-strong: #0a4248;
+  --color-surface-alt: #edf2f1;
+  --color-text: #142330;
+  --color-text-muted: #475766;
+  --color-border: #d3dcda;
+  --color-brand: var(--color-logo-teal);
+  --color-brand-strong: var(--color-logo-navy);
   --color-on-brand: #ffffff;
-  --color-accent: #b4521e;
-  --color-link: #0b5a82;
+  --color-accent: #3b7140;
+  --color-link: var(--color-logo-teal);
   --color-focus: #1a56db;
 
   --color-draft-bg: #fff1d6;
@@ -51,17 +52,17 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #11171d;
-    --color-surface: #18202a;
-    --color-surface-alt: #1f2935;
-    --color-text: #e8ecf1;
-    --color-text-muted: #aab4c1;
-    --color-border: #33404f;
-    --color-brand: #5fc2c9;
-    --color-brand-strong: #8fdce1;
-    --color-on-brand: #072427;
-    --color-accent: #f0a074;
-    --color-link: #8cc8ee;
+    --color-bg: #0c1821;
+    --color-surface: #12212c;
+    --color-surface-alt: #192c39;
+    --color-text: #e6eef2;
+    --color-text-muted: #a9bac4;
+    --color-border: #2c4352;
+    --color-brand: #5ec2d1;
+    --color-brand-strong: #9fdbe6;
+    --color-on-brand: #062a33;
+    --color-accent: #8fcb93;
+    --color-link: #8fd3e0;
     --color-focus: #8ab4ff;
 
     --color-draft-bg: #4a3510;
