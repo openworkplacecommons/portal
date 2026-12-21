@@ -6,7 +6,7 @@ Domain: openworkplacecommons.org. Canonical content: https://github.com/openwork
 ## Hard boundaries
 
 - `curricula` is the ONLY source of truth for educational content. Never copy, invent or hand-edit curricula, lessons, competencies or questions in this repo. The sole exception is `src/content/planned.ts` (titles + one-line scope, "Coming soon" only; see ADR 0002).
-- OWC does not run exams, issue credentials, accredit providers or store learner results. No LMS, accounts, auth, database or assessment engine until there is a concrete use case.
+- OWC does not run exams, issue credentials, accredit providers or store learner results. No LMS, accounts, auth, database or assessment engine until there is a concrete use case. The one exception is the dev environment's admin gate (`services/gate/`, ADR 0003): a single admin sign-in for the privacy switch, no database.
 - Everything not reviewed is labelled Draft / Coming soon. The example course in `curricula/examples/` is illustrative; never present it as approved.
 - Do not imply unimplemented integrations (SCORM, QTI, CASE, LTI, sign-in, submissions) exist. Describe them as planned.
 - Treat curricula content as untrusted: do not render its Markdown/HTML as HTML without a sanitizing step (currently only titles/metadata are shown; lessons link to GitHub).
