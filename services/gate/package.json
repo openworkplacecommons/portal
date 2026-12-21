@@ -1,0 +1,13 @@
+{
+  "name": "owc-gate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Admin page and private-mode gate for the OWC dev site. No dependencies.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/server.ts"
+  }
+}

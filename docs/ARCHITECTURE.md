@@ -27,7 +27,7 @@ src/content  ── FsContentSource → parseCourse → Course view model ─┐
 
 ## Boundaries
 
-- No database, auth, LMS, assessment engine or runtime API. Nothing stores learner data.
+- No database, LMS, assessment engine or runtime API. Nothing stores learner data. The only sign-in is the dev environment's single admin account for its privacy switch ([ADR 0003](adr/0003-dev-admin-gate.md)).
 - Lesson Markdown is not rendered by the portal (links open the file on GitHub). Rendering later requires a sanitizing step; see the untrusted-content rule in CLAUDE.md.
 - Planned topics: see [ADR 0002](adr/0002-planned-curricula-placeholders.md). Adapter choice: [ADR 0001](adr/0001-build-time-content-adapter.md).
 
@@ -35,4 +35,8 @@ src/content  ── FsContentSource → parseCourse → Course view model ─┐
 
 - `curricula` currently has no `courses/` and no releases; only the illustrative example and planned topics display.
 - The UI is English only. A course's `locale` is shown, but routes are not localized yet.
-- The hosting target is undecided; output is a plain static site.
+- The production hosting target is undecided; output is a plain static site.
+
+## Dev environment
+
+`dev.openworkplacecommons.org` runs on the Contabo dev VPS. `deploy/dev/` holds its Nginx and Compose files and the upload script; `services/gate/` is a small dependency-free Node service for `/admin/` and the private-mode setting, tested in `tests/gate/`. Pushes to the `dev` branch deploy via `.github/workflows/deploy-dev.yml`. See [deploy/dev/README.md](../deploy/dev/README.md) and [ADR 0003](adr/0003-dev-admin-gate.md).

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Forced command for the owc-deploy SSH key. Reads a gzipped tarball of the
+# built site from stdin, checks it, unpacks it as a new release and switches
+# /srv/owc-dev/current to it. Keeps the newest five releases.
+#
+# Install: /usr/local/bin/owc-receive (root:root 0755). See deploy/dev/README.md.
+set -euo pipefail
+umask 022
+
+root=/srv/owc-dev
+releases="$root/releases"
+keep=5
+max_bytes=$((100 * 1024 * 1024))
+
+if [ -n "${SSH_ORIGINAL_COMMAND:-}" ] && [ "$SSH_ORIGINAL_COMMAND" != deploy ]; then
+    echo "owc-receive: only 'deploy' is accepted" >&2
+    exit 2
+fi
+
+id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
+work="$(mktemp -d "$releases/.incoming-XXXXXX")"
+trap 'rm -rf "$work"' EXIT
+
+head -c $((max_bytes + 1)) >"$work/site.tgz"
+if [ "$(stat -c %s "$work/site.tgz")" -gt "$max_bytes" ]; then
+    echo "owc-receive: upload larger than $max_bytes bytes" >&2
+    exit 1
+fi
+
+# Regular files and directories only; no absolute paths or '..'.
+tar -tvzf "$work/site.tgz" >"$work/types"
+tar -tzf "$work/site.tgz" >"$work/names"
+if grep -qv '^[-d]' "$work/types"; then
+    echo "owc-receive: archive contains links or special files" >&2
+    exit 1
+fi
+if grep -qE '(^/|(^|/)\.\.(/|$))' "$work/names"; then
+    echo "owc-receive: archive contains unsafe paths" >&2
+    exit 1
+fi
+
+mkdir "$work/site"
+tar -xzf "$work/site.tgz" -C "$work/site" --no-same-owner --no-same-permissions
+chmod -R u=rwX,go=rX "$work/site"
+if [ ! -f "$work/site/index.html" ]; then
+    echo "owc-receive: index.html missing" >&2
+    exit 1
+fi
+
+mv "$work/site" "$releases/$id"
+ln -sfn "releases/$id" "$root/current.next"
+mv -T "$root/current.next" "$root/current"
+echo "owc-receive: deployed $id"
+
+find "$releases" -mindepth 1 -maxdepth 1 -type d -name '2*' -printf '%f\n' \
+    | sort -r | tail -n +$((keep + 1)) \
+    | while read -r old; do rm -rf "${releases:?}/$old"; done

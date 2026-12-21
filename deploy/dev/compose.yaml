@@ -1,0 +1,58 @@
+# OWC portal dev stack on the Contabo dev VPS. See deploy/dev/README.md.
+#   cd /opt/owc-portal/deploy/dev && docker compose up -d --build
+name: owc-dev
+
+services:
+  web:
+    image: nginx:1.30-alpine
+    restart: unless-stopped
+    depends_on: [gate]
+    ports:
+      - '127.0.0.1:18120:8080'
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      # The whole tree, not the `current` symlink, so a release swap is seen
+      # without restarting the container.
+      - /srv/owc-dev:/srv/owc-dev:ro
+    networks:
+      frontdoor:
+        gw_priority: 100
+      internal: {}
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+    security_opt: [no-new-privileges:true]
+
+  gate:
+    build: ../../services/gate
+    restart: unless-stopped
+    environment:
+      GATE_PASSWORD_HASH_FILE: /run/secrets/admin_password_hash
+    secrets: [admin_password_hash]
+    volumes:
+      - gate-data:/data
+    networks: [internal]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+networks:
+  # Dedicated bridge so the host reaches 127.0.0.1:18120 from a fixed gateway
+  # (allocated in contabo-vps-infra docs/app-contracts.md).
+  frontdoor:
+    name: owc_dev_frontdoor
+    ipam:
+      config:
+        - subnet: 172.31.252.32/29
+          gateway: 172.31.252.33
+  # Web <-> gate only; no route out.
+  internal:
+    internal: true
+
+volumes:
+  gate-data:
+
+secrets:
+  admin_password_hash:
+    file: /etc/owc-dev/admin-password-hash

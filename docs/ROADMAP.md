@@ -11,7 +11,7 @@ Static Astro site: Home, Curricula catalogue (search/filter), Course details, Co
 - Consume tagged curricula releases (release manifests, integrity digests) once published; replace the commit-SHA pin and the placeholders.
 - Lesson pages with sanitized Markdown rendering; competency and tag filters; version history and review-status display.
 - Localization-ready routing and UI strings.
-- Choose a hosting target and add a deploy workflow.
+- Choose a production hosting target and add its deploy workflow. (Dev runs on the Contabo dev VPS: see [deploy/dev](../deploy/dev/README.md) and [ADR 0003](adr/0003-dev-admin-gate.md).)
 
 ## Later (explicitly out of scope until a concrete need)
 

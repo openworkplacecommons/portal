@@ -1,0 +1,62 @@
+name: Deploy dev
+
+# Builds the static site and uploads it to the dev VPS on every push to the
+# `dev` branch. Never runs for pull requests, so forks never see the secrets.
+# Secrets live in the `dev` environment, restricted to the `dev` branch.
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: dev
+      url: https://dev.openworkplacecommons.org/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+      - name: Sync pinned curricula revision
+        run: npm run content:sync
+      - run: npm test
+      - name: Build for dev
+        run: npm run build
+        env:
+          CONTENT_STRICT: '1'
+          SITE_URL: https://dev.openworkplacecommons.org
+      - name: Check the build
+        run: test -f dist/index.html
+      - name: Upload to the dev VPS
+        env:
+          DEV_SSH_KEY: ${{ secrets.DEV_SSH_KEY }}
+          DEV_SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+          DEV_SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEV_SSH_KEY" > ~/.ssh/owc_dev
+          printf '%s\n' "$DEV_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/owc_dev ~/.ssh/known_hosts
+          tar -C dist -cz . | ssh -i ~/.ssh/owc_dev \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes \
+            "owc-deploy@$DEV_SSH_HOST" deploy
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/owc_dev
